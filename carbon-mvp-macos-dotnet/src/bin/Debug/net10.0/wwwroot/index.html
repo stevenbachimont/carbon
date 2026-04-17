@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Carbon MVP macOS</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b1020;
+        --card: rgba(255,255,255,.06);
+        --card2: rgba(255,255,255,.035);
+        --text: #eaf0ff;
+        --muted: rgba(234,240,255,.72);
+        --accent: #7aa2ff;
+        --danger: #ff5a7a;
+        --ok: #39d98a;
+        --border: rgba(255,255,255,.10);
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg:#f7f8fc;
+          --card: rgba(0,0,0,.05);
+          --card2: rgba(0,0,0,.03);
+          --text:#0b1020;
+          --muted: rgba(11,16,32,.72);
+          --accent:#2b6cff;
+          --border: rgba(0,0,0,.10);
+        }
+      }
+      body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; background: var(--bg); color: var(--text); }
+      header { padding: 16px 18px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); z-index: 10; }
+      header .row { display:flex; gap: 10px; align-items:center; flex-wrap: wrap; }
+      h1 { margin:0; font-size: 14px; letter-spacing: .2px; font-weight: 700; }
+      .pill { font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: var(--card); }
+      main { padding: 16px 18px; max-width: 1240px; margin: 0 auto; }
+      .layout { display:grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 980px) { .layout { grid-template-columns: 360px 1fr; align-items:start; } }
+      .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+      .panel + .panel { margin-top: 14px; }
+      .panel-title { display:flex; align-items:center; gap:10px; margin-bottom: 10px; }
+      .panel-title h2 { margin:0; font-size: 13px; letter-spacing: .2px; }
+      .panel-title .sub { font-size: 12px; color: var(--muted); }
+
+      .kpis { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+      .kpi { display:flex; flex-direction:column; gap: 6px; padding: 12px; border-radius: 14px; background: var(--card2); border: 1px solid var(--border); }
+      .kpi { display:flex; flex-direction:column; gap: 6px; }
+      .kpi .label { font-size: 12px; color: var(--muted); }
+      .kpi .value { font-size: clamp(18px, 2vw, 22px); font-weight: 650; letter-spacing: .2px; line-height: 1.15; }
+      .small { font-size: 12px; color: var(--muted); }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      .row { display:flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+      .right { margin-left:auto; }
+      canvas { width: 100%; height: 280px; display:block; }
+      .status { display:flex; align-items:center; gap:8px; }
+      .dot { width:8px; height:8px; border-radius:999px; background: var(--danger); box-shadow: 0 0 0 3px rgba(255,90,122,.15); }
+      .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(57,217,138,.15); }
+
+      .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+      .control { display:flex; gap:8px; align-items:center; padding: 8px 10px; border: 1px solid var(--border); background: var(--card2); border-radius: 12px; }
+      .control label { font-size: 12px; color: var(--muted); }
+      select, input[type="text"] { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; font-size: 12px; }
+      .toggle { display:flex; gap:6px; align-items:center; }
+      .toggle input { accent-color: var(--accent); }
+
+      .app-list { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+      .app-row { display:flex; gap:10px; align-items:baseline; cursor: pointer; padding: 6px 8px; border-radius: 12px; }
+      .app-row:hover { background: color-mix(in srgb, var(--card) 70%, transparent); }
+      .app-row.active { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; }
+      .app-dot { width:10px; height:10px; border-radius:999px; flex: 0 0 auto; margin-top: 2px; box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
+      .app-name { flex: 1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .app-metrics { flex: 0 0 auto; text-align:right; white-space:nowrap; }
+      .total-breakdown { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+      .total-pill { font-size:11px; color: var(--muted); padding: 4px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); white-space: nowrap; }
+      @media (max-width: 720px) {
+        .panel { padding: 12px; }
+        .panel-title { align-items:flex-start; flex-wrap:wrap; }
+        .controls { align-items:stretch; }
+        .control { width: 100%; justify-content:space-between; }
+        .legend-title { flex-direction:column; gap:4px; }
+        .app-row { flex-wrap:wrap; }
+        .app-name { min-width: 0; flex-basis: 100%; order: 1; }
+        .app-metrics { width: 100%; text-align:left; white-space:normal; order: 2; padding-left: 20px; }
+        canvas { height: 240px; }
+      }
+      .legend { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:8px; max-height: 92px; overflow:auto; padding: 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--card2); }
+      .legend .item { display:flex; gap:8px; align-items:center; font-size: 12px; color: var(--muted); padding: 6px 8px; border-radius: 10px; user-select:none; }
+      .legend .item.app { cursor: pointer; }
+      .legend .item.app:hover { background: color-mix(in srgb, var(--card) 70%, transparent); color: var(--text); }
+      .legend .item.off { opacity: .35; }
+      .legend .item.active { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; color: var(--text); }
+      .legend .swatch { width:10px; height:10px; border-radius: 999px; box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
+      .legend-title { display:flex; gap:10px; align-items:baseline; margin-top: 10px; }
+      .legend-title .t { font-size: 12px; font-weight: 700; letter-spacing: .2px; }
+      .legend-title .h { font-size: 12px; color: var(--muted); }
+      .chips { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+      .chip { display:flex; gap:8px; align-items:center; padding: 7px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card2); cursor:pointer; user-select:none; }
+      .chip:hover { background: color-mix(in srgb, var(--card) 70%, transparent); }
+      .chip.off { opacity:.35; }
+      .chip.active { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; }
+      .chip .swatch { width:10px; height:10px; border-radius: 999px; box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
+      .chip .name { max-width: 220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size: 12px; color: var(--text); }
+      .hint { padding: 10px 12px; border: 1px dashed var(--border); border-radius: 14px; background: color-mix(in srgb, var(--card2) 65%, transparent); }
+      .divider { height: 1px; background: var(--border); margin: 12px 0; }
+      .callout { padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: color-mix(in srgb, var(--card2) 80%, transparent); }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <h1>Carbon MVP macOS</h1>
+        <span class="pill">Localhost · temps réel</span>
+        <div class="right status">
+          <span id="dot" class="dot"></span>
+          <span id="status" class="small">Connexion…</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="layout">
+        <!-- Sidebar: repères + top apps -->
+        <aside>
+          <div class="panel">
+            <div class="panel-title">
+              <h2>Résumé</h2>
+              <div class="sub">ce que tu mesures maintenant</div>
+              <div class="right small">API: <a href="/api/state" target="_blank" rel="noreferrer">/api/state</a></div>
+            </div>
+
+            <div class="kpis">
+              <div class="kpi">
+                <div class="label">Puissance (instantané)</div>
+                <div class="value"><span id="watts">—</span> <span class="small">W</span></div>
+                <div class="small">Estimation (CPU/RAM)</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Énergie (cumul)</div>
+                <div class="value"><span id="kwh">—</span> <span class="small">kWh</span></div>
+                <div class="small">Machine locale uniquement</div>
+              </div>
+              <div class="kpi">
+                <div class="label">CO₂ machine</div>
+                <div class="value"><span id="co2g">—</span> <span class="small">gCO₂</span></div>
+                <div class="small">Poste local uniquement</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Durée de vie (hyp.)</div>
+                <div class="value"><span id="lifeYears">—</span> <span class="small">ans</span></div>
+                <div class="small">≈ <span class="mono" id="fabAvgPerHour">—</span> gCO₂/h (fabrication)</div>
+              </div>
+              <div class="kpi">
+                <div class="label">CO₂ total</div>
+                <div class="value"><span id="co2gGlobal">—</span> <span class="small">gCO₂</span></div>
+                <div class="small">Machine + navigation + fabrication</div>
+                <div class="total-breakdown">
+                  <span class="total-pill" id="pillMachine">Machine —</span>
+                  <span class="total-pill" id="pillNav">Navigation —</span>
+                  <span class="total-pill" id="pillFab">Fabrication —</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="row">
+              <div>
+                <div class="label small">App au premier plan</div>
+                <div class="mono" id="fg">—</div>
+                <div class="small mono" id="fgTitle">—</div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="hint small">
+              - **“Total”** = estimation globale machine.<br />
+              - **“CO₂ total”** = machine locale + part service web navigation + fabrication amortie.<br />
+              - **“Fabrication”** : les ~300 kgCO₂e sont **déjà “émis”** lors de la fabrication. Ici on les **répartit** (allocation) sur les heures d’usage pour visualiser l’intérêt de **garder l’appareil plus longtemps**.<br />
+              - **Courbes apps** = part allouée par **CPU** (comparatif, pas une mesure électrique réelle).<br />
+              - Échantillonnage : ~1 point / 5s · fenêtre : ~10 min.
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="kpi" style="padding: 10px 12px">
+              <div class="label">Dernier échantillon</div>
+              <div class="value mono" id="ts" style="font-size:16px">—</div>
+              <div class="small" id="sys">CPU — · RAM — · Batterie —</div>
+              <div class="small" id="fabMethod">Fabrication: —</div>
+              <div class="small">CSV : `samples.csv` (dossier courant)</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="callout">
+              <div class="small" style="font-weight:700; color: var(--text); margin-bottom:6px">Fabrication : rendre le levier évident</div>
+              <div class="small">
+                - **Fixe (appareil)** : <span class="mono" id="fabTotal2">—</span><br/>
+                - **Allocation actuelle** : <span class="mono" id="fabPerHour">—</span> gCO₂ / heure d’usage<br/>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <h2>Top apps</h2>
+              <div class="sub">même couleur que la courbe</div>
+              <div class="right small"><a href="/api/apps" target="_blank" rel="noreferrer">/api/apps</a></div>
+            </div>
+            <div id="apps" class="app-list">—</div>
+            <div class="small" style="margin-top:10px">Astuce : garde 5–10 apps pour lire le graphe facilement.</div>
+          </div>
+        </aside>
+
+        <!-- Contenu: graphes + contrôles -->
+        <section>
+          <div class="panel">
+            <div class="panel-title">
+              <h2>Comparatif par application</h2>
+              <div class="sub">courbes colorées (top N)</div>
+              <div class="right status">
+                <span id="dot" class="dot"></span>
+                <span id="status" class="small">Connexion…</span>
+              </div>
+            </div>
+
+            <div class="controls">
+              <div class="control">
+                <label for="topN">Top N apps</label>
+                <select id="topN">
+                  <option value="5">5</option>
+                  <option value="8" selected>8</option>
+                  <option value="10">10</option>
+                  <option value="12">12</option>
+                </select>
+              </div>
+              <div class="control toggle">
+                <input id="showTotal" type="checkbox" checked />
+                <label for="showTotal">Afficher “Total”</label>
+              </div>
+            </div>
+
+            <div id="chips" class="chips"></div>
+
+            <div style="margin-top:12px">
+              <canvas id="chart" width="1000" height="320"></canvas>
+              <div class="small">Axe Y : Watts estimés · Axe X : temps (~10 min)</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <h2>Ressources système</h2>
+              <div class="sub">CPU & RAM</div>
+              <div class="right small"><a href="/api/recent" target="_blank" rel="noreferrer">/api/recent</a></div>
+            </div>
+            <div style="margin-top:12px">
+              <canvas id="chartPct" width="1000" height="320"></canvas>
+              <div class="small">Courbes : CPU (bleu) · RAM (vert)</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <h2>Réseau</h2>
+              <div class="sub">débit entrant / sortant</div>
+            </div>
+            <div class="kpis" style="grid-template-columns: repeat(3, 1fr); margin-top:10px">
+              <div class="kpi">
+                <div class="label">Débit instantané</div>
+                <div class="value"><span id="netNow">—</span> <span class="small">Mbps</span></div>
+                <div class="small">Entrant + sortant</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Données cumulées</div>
+                <div class="value"><span id="netTotal">—</span> <span class="small">MB</span></div>
+                <div class="small">Depuis le démarrage</div>
+              </div>
+              <div class="kpi">
+                <div class="label">CO₂ réseau (cumul)</div>
+                <div class="value"><span id="netCo2">—</span> <span class="small">gCO₂</span></div>
+                <div class="small">Part réseau du total</div>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <canvas id="chartNet" width="1000" height="280"></canvas>
+              <div class="small">Courbes : Entrant (violet) · Sortant (orange) · unité : Mbps</div>
+            </div>
+            <div class="divider"></div>
+            <div class="panel-title" style="margin-bottom:6px">
+              <h2 style="font-size:13px">Top apps réseau</h2>
+              <div class="sub">cumul (MB)</div>
+              <div class="right small"><a href="/api/net_apps" target="_blank" rel="noreferrer">/api/net_apps</a></div>
+            </div>
+            <div id="netApps" class="app-list">—</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <h2>Navigation (Chrome)</h2>
+              <div class="sub">métriques EcoIndex (DOM + requêtes + Ko) · eau (cl) · GES (gCO₂e)</div>
+              <div class="right small"><a href="/api/nav/state" target="_blank" rel="noreferrer">/api/nav/state</a></div>
+            </div>
+
+            <div class="kpis" style="grid-template-columns: repeat(4, 1fr); margin-top:10px">
+              <div class="kpi">
+                <div class="label">EcoIndex navigation</div>
+                <div class="value"><span id="navEcoAvg">—</span> <span class="small" id="navEcoAvgGrade">—</span></div>
+                <div class="small">Moyenne des pages consultées</div>
+              </div>
+              <div class="kpi">
+                <div class="label">EcoIndex (dernière page)</div>
+                <div class="value"><span id="navEco">—</span> <span class="small" id="navGrade">—</span></div>
+                <div class="small">Score /100 + note</div>
+              </div>
+              <div class="kpi">
+                <div class="label">GES (cumul)</div>
+                <div class="value"><span id="navGhg">—</span> <span class="small">gCO₂e</span></div>
+                <div class="small">Somme des vues mesurées</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Eau (cumul)</div>
+                <div class="value"><span id="navWaterCl">—</span> <span class="small">cl</span></div>
+                <div class="small">Somme des vues mesurées</div>
+              </div>
+            </div>
+
+            <div class="small mono" id="navTech" style="margin-top:10px">—</div>
+
+            <div id="navChips" class="chips"></div>
+
+            <div style="margin-top:12px">
+              <canvas id="chartNav" width="1000" height="280"></canvas>
+              <div class="small">Courbes : score EcoIndex par domaine consulté (dernières vues)</div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="panel-title" style="margin-bottom:6px">
+              <h2 style="font-size:13px">Top domaines</h2>
+              <div class="sub">cumul (MB) + EcoIndex moyen</div>
+              <div class="right small"><a href="/api/nav/top?top=10" target="_blank" rel="noreferrer">/api/nav/top</a></div>
+            </div>
+            <div id="navTop" class="app-list">—</div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script src="/app.js?v=2026-04-16-01"></script>
+  </body>
+</html>
+

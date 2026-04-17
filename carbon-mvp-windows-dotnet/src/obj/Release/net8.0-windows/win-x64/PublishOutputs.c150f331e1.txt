@@ -1,0 +1,5 @@
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Release/net8.0-windows/win-x64/publish/CarbonMvp.Windows.pdb
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Release/net8.0-windows/win-x64/publish/wwwroot/app.js
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Release/net8.0-windows/win-x64/publish/wwwroot/index.html
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Release/net8.0-windows/win-x64/publish/aspnetcorev2_inprocess.dll
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Release/net8.0-windows/win-x64/publish/CarbonMvp.Windows.exe

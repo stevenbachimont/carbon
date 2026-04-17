@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Carbon MVP macOS</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b1020;
+        --card: rgba(255,255,255,.06);
+        --text: #eaf0ff;
+        --muted: rgba(234,240,255,.72);
+        --accent: #7aa2ff;
+        --danger: #ff5a7a;
+      }
+      @media (prefers-color-scheme: light) {
+        :root { --bg:#f7f8fc; --card: rgba(0,0,0,.05); --text:#0b1020; --muted: rgba(11,16,32,.72); --accent:#2b6cff; }
+      }
+      body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; background: var(--bg); color: var(--text); }
+      header { padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+      header .row { display:flex; gap: 12px; align-items:baseline; flex-wrap: wrap; }
+      h1 { margin:0; font-size: 16px; letter-spacing: .2px; }
+      .pill { font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: var(--card); }
+      main { padding: 18px 20px; max-width: 1100px; margin: 0 auto; }
+      .grid { display:grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+      .card { grid-column: span 12; background: var(--card); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 14px; }
+      @media (min-width: 900px) { .span4 { grid-column: span 4; } .span8 { grid-column: span 8; } }
+      .kpi { display:flex; flex-direction:column; gap: 6px; }
+      .kpi .label { font-size: 12px; color: var(--muted); }
+      .kpi .value { font-size: 22px; font-weight: 650; letter-spacing: .2px; }
+      .small { font-size: 12px; color: var(--muted); }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      .row { display:flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+      .right { margin-left:auto; }
+      canvas { width: 100%; height: 260px; display:block; }
+      .status { display:flex; align-items:center; gap:8px; }
+      .dot { width:8px; height:8px; border-radius:999px; background: var(--danger); box-shadow: 0 0 0 3px rgba(255,90,122,.15); }
+      .dot.ok { background: #39d98a; box-shadow: 0 0 0 3px rgba(57,217,138,.15); }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <h1>Carbon MVP macOS</h1>
+        <span class="pill">Localhost · temps réel</span>
+        <div class="right status">
+          <span id="dot" class="dot"></span>
+          <span id="status" class="small">Connexion…</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="grid">
+        <div class="card span4">
+          <div class="kpi">
+            <div class="label">Puissance estimée</div>
+            <div class="value"><span id="watts">—</span> <span class="small">W</span></div>
+            <div class="small">Modèle CPU (MVP) · à calibrer</div>
+          </div>
+        </div>
+        <div class="card span4">
+          <div class="kpi">
+            <div class="label">Énergie cumulée</div>
+            <div class="value"><span id="kwh">—</span> <span class="small">kWh</span></div>
+            <div class="small">Depuis le démarrage</div>
+          </div>
+        </div>
+        <div class="card span4">
+          <div class="kpi">
+            <div class="label">Empreinte cumulée</div>
+            <div class="value"><span id="co2g">—</span> <span class="small">gCO₂</span></div>
+            <div class="small">Facteur fixe (configurable)</div>
+          </div>
+        </div>
+
+        <div class="card span8">
+          <div class="row">
+            <div>
+              <div class="label small">App au premier plan</div>
+              <div class="mono" id="fg">—</div>
+              <div class="small mono" id="fgTitle">—</div>
+            </div>
+            <div class="right small">API: <a href="/api/state" target="_blank" rel="noreferrer">/api/state</a> · <a href="/api/recent" target="_blank" rel="noreferrer">/api/recent</a> · <a href="/api/apps" target="_blank" rel="noreferrer">/api/apps</a></div>
+          </div>
+          <div style="margin-top:12px">
+            <canvas id="chart" width="900" height="300"></canvas>
+            <div class="small">Conso estimée (~10 min) · fond coloré = app au premier plan</div>
+          </div>
+        </div>
+
+        <div class="card span4">
+          <div class="kpi">
+            <div class="label">Dernier échantillon</div>
+            <div class="value mono" id="ts">—</div>
+            <div class="small" id="sys">CPU — · RAM — · Batterie —</div>
+            <div class="small">CSV : `samples.csv` (dossier courant)</div>
+          </div>
+        </div>
+
+        <div class="card span8">
+          <div class="row">
+            <div class="label small">Ressources système (%, temps réel)</div>
+            <div class="right small">CPU / RAM (GPU optionnel)</div>
+          </div>
+          <div style="margin-top:12px">
+            <canvas id="chartPct" width="900" height="300"></canvas>
+            <div class="small">Historique ~10 min (1 point / 5s) · modèle \(W \approx W_{idle}+W_{cpu}+W_{ram}\)</div>
+          </div>
+        </div>
+
+        <div class="card span4">
+          <div class="row">
+            <div class="label small">Top apps (énergie estimée)</div>
+          </div>
+          <div id="apps" class="small mono" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">—</div>
+          <div class="small" style="margin-top:10px">Attribution MVP: app au premier plan.</div>
+        </div>
+      </div>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
+

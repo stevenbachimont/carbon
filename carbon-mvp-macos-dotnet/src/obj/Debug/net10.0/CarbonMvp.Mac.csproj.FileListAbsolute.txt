@@ -1,0 +1,16 @@
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/bin/Debug/net10.0/wwwroot/app.js
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/bin/Debug/net10.0/wwwroot/index.html
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/bin/Debug/net10.0/CarbonMvp.Mac
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/bin/Debug/net10.0/CarbonMvp.Mac.deps.json
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/bin/Debug/net10.0/CarbonMvp.Mac.runtimeconfig.json
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/bin/Debug/net10.0/CarbonMvp.Mac.dll
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/bin/Debug/net10.0/CarbonMvp.Mac.pdb
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/obj/Debug/net10.0/CarbonMvp.Mac.GeneratedMSBuildEditorConfig.editorconfig
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/obj/Debug/net10.0/CarbonMvp.Mac.AssemblyInfoInputs.cache
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/obj/Debug/net10.0/CarbonMvp.Mac.AssemblyInfo.cs
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/obj/Debug/net10.0/CarbonMvp.Mac.csproj.CoreCompileInputs.cache
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/obj/Debug/net10.0/CarbonMvp.Mac.dll
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/obj/Debug/net10.0/refint/CarbonMvp.Mac.dll
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/obj/Debug/net10.0/CarbonMvp.Mac.pdb
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/obj/Debug/net10.0/CarbonMvp.Mac.genruntimeconfig.cache
+/Users/stevenbachimont/Desktop/carbon/carbon-mvp-macos-dotnet/src/obj/Debug/net10.0/ref/CarbonMvp.Mac.dll

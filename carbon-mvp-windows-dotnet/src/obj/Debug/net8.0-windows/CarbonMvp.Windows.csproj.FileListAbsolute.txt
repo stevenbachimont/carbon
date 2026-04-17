@@ -1,0 +1,16 @@
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/obj/Debug/net8.0-windows/CarbonMvp.Windows.GeneratedMSBuildEditorConfig.editorconfig
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/obj/Debug/net8.0-windows/CarbonMvp.Windows.AssemblyInfoInputs.cache
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/obj/Debug/net8.0-windows/CarbonMvp.Windows.AssemblyInfo.cs
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/obj/Debug/net8.0-windows/CarbonMvp.Windows.csproj.CoreCompileInputs.cache
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Debug/net8.0-windows/wwwroot/app.js
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Debug/net8.0-windows/wwwroot/index.html
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Debug/net8.0-windows/CarbonMvp.Windows
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Debug/net8.0-windows/CarbonMvp.Windows.deps.json
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Debug/net8.0-windows/CarbonMvp.Windows.runtimeconfig.json
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Debug/net8.0-windows/CarbonMvp.Windows.dll
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/bin/Debug/net8.0-windows/CarbonMvp.Windows.pdb
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/obj/Debug/net8.0-windows/CarbonMvp.Windows.dll
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/obj/Debug/net8.0-windows/refint/CarbonMvp.Windows.dll
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/obj/Debug/net8.0-windows/CarbonMvp.Windows.pdb
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/obj/Debug/net8.0-windows/CarbonMvp.Windows.genruntimeconfig.cache
+/Users/stevenbachimont/Desktop/dossier sans titre/carbon-mvp-windows-dotnet/src/obj/Debug/net8.0-windows/ref/CarbonMvp.Windows.dll
